@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>愷立員工服務</title>
+<meta name="theme-color" content="#0d5c58">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="愷立員工服務">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root {
+    --teal: #0d5c58;
+    --teal-dark: #08423f;
+    --teal-light: #e6f2f1;
+    --bg: #f4f7f7;
+    --text: #1f2d2c;
+    --muted: #5e6e6d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+  }
+  header {
+    background: var(--teal);
+    color: #fff;
+    padding: calc(20px + env(safe-area-inset-top)) 20px 22px;
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: .05em; }
+  header p { margin: 6px 0 0; font-size: .9rem; opacity: .85; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 16px 40px; }
+  h2 {
+    font-size: .85rem; color: var(--teal); margin: 22px 4px 8px;
+    font-weight: 700; letter-spacing: .08em;
+  }
+  h2:first-child { margin-top: 6px; }
+  a.card {
+    display: flex; align-items: center; gap: 12px;
+    background: #fff; border-radius: 14px; padding: 16px 16px;
+    margin-bottom: 10px; text-decoration: none; color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    border-left: 5px solid var(--teal);
+    min-height: 64px;
+  }
+  a.card:active { background: var(--teal-light); }
+  .card .txt { flex: 1; min-width: 0; }
+  .card .name { font-size: 1.1rem; font-weight: 700; }
+  .card .desc { font-size: .88rem; color: var(--muted); margin-top: 3px; }
+  .card .arrow { color: var(--teal); font-size: 1.4rem; font-weight: 700; }
+  .msg { text-align: center; color: var(--muted); padding: 30px 10px; line-height: 1.6; }
+  footer { text-align: center; font-size: .78rem; color: var(--muted); padding: 0 16px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>中和愷立日照</h1>
+  <p>員工服務入口</p>
+</header>
+<main id="list"><div class="msg">載入中…</div></main>
+<footer>連結有問題請聯絡主管</footer>
+
+<script>
+  // 連結清單來源：Google Sheet「員工服務入口」（公開讀取），欄位：名稱、網址、說明、分類
+  var SHEET_ID = '1C_zg0c62mf-QTr5IOYVn41FNtWxFF3KmxorA9WMyQgQ';
+  var CSV_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&headers=1';
+  var CACHE_KEY = 'kaili-portal-csv';
+
+  function parseCSV(text) {
+    var rows = [], row = [], f = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+        else f += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+      else if (c !== '\r') f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function render(text) {
+    var rows = parseCSV(text);
+    if (!rows.length) return false;
+    var head = rows[0].map(function (h) { return h.trim(); });
+    var col = function (n) { return head.indexOf(n); };
+    var iName = col('名稱'), iUrl = col('網址'), iDesc = col('說明'), iCat = col('分類');
+    if (iName < 0 || iUrl < 0) return false;
+
+    var groups = {}, order = [];
+    rows.slice(1).forEach(function (r) {
+      var name = (r[iName] || '').trim(), url = (r[iUrl] || '').trim();
+      if (!name || !/^https?:\/\//i.test(url)) return; // 沒網址的列先不顯示
+      var cat = iCat >= 0 ? (r[iCat] || '').trim() || '其他' : '其他';
+      if (!groups[cat]) { groups[cat] = []; order.push(cat); }
+      groups[cat].push({ name: name, url: url, desc: iDesc >= 0 ? (r[iDesc] || '').trim() : '' });
+    });
+
+    var list = document.getElementById('list');
+    list.innerHTML = '';
+    if (!order.length) { list.appendChild(el('div', 'msg', '目前還沒有服務連結')); return true; }
+    order.forEach(function (cat) {
+      list.appendChild(el('h2', '', cat));
+      groups[cat].forEach(function (s) {
+        var a = el('a', 'card');
+        a.href = s.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        var t = el('div', 'txt');
+        t.appendChild(el('div', 'name', s.name));
+        if (s.desc) t.appendChild(el('div', 'desc', s.desc));
+        a.appendChild(t);
+        a.appendChild(el('div', 'arrow', '›'));
+        list.appendChild(a);
+      });
+    });
+    return true;
+  }
+
+  // 先顯示上次的清單（開得快、沒網路也能用），再抓最新的
+  var cached = null;
+  try { cached = localStorage.getItem(CACHE_KEY); } catch (e) {}
+  if (cached) render(cached);
+
+  fetch(CSV_URL + '&t=' + Date.now())
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (text) {
+      if (render(text)) { try { localStorage.setItem(CACHE_KEY, text); } catch (e) {} }
+      else throw new Error('format');
+    })
+    .catch(function () {
+      if (!cached) {
+        document.getElementById('list').innerHTML =
+          '<div class="msg">清單載入失敗，請確認網路後重新整理。<br>若一直失敗請聯絡主管。</div>';
+      }
+    });
+</script>
+</body>
+</html>

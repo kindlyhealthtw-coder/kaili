@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小鎮訓練中心</title>
+<meta name="claude:search" content="日照中心員工訓練的闖關頁。列出六個關卡，目前「客廳」可以玩五題情境選擇題，選完會看到人物的反應和理由，全部答對拿到徽章。又稱情境題、職前訓練、training quiz game。">
+<meta name="theme-color" content="#0d5c58">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --teal: #0d5c58; --bg: #f8ead0; --card: #fff; --ink: #173229; --soft: #4b6358; --line: #d5e2cb; --ground: #a9d36b;
+  --path: #f6e2ae; --grass2: #8fc255; --wall: #fff8e6; --shade: #e9d9b4; --win: #7cc7dc; --say: #fff0c9;
+  --go: #d43f2a; --ok: #17703f; --no: #b3341f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --teal: #0a4643; --bg: #10241f; --card: #16302a; --ink: #f3f6e9; --soft: #b9cbbf; --line: #35564b; --ground: #1f4a3d;
+    --path: #5d6650; --grass2: #183d33; --wall: #cdbf9f; --shade: #9f9277; --win: #ffd873; --say: #3b4a2c;
+    --ok: #7fdc9f; --no: #ffa08c;
+  }
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%;
+  font: 500 17px/1.6 "Chiron GoRound TC", -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+h1, h2, p { margin: 0; }
+h1, h2 { font-weight: 800; line-height: 1.25; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--go); outline-offset: 3px; }
+h2:focus { outline: 0; }
+[hidden] { display: none !important; }
+.go { background: var(--go); color: #fff; font-weight: 800; border-radius: 16px; min-height: 52px; padding: 10px 24px; width: 100%; }
+.note { font-size: 14px; color: var(--soft); }
+header {
+  background: var(--teal); color: #fff; display: flex; align-items: center; gap: 12px;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+}
+header h1 { font-size: 22px; flex: 1; }
+header a { color: #fff; font-weight: 800; min-height: 44px; display: flex; align-items: center; text-decoration: none; }
+#prog { font-weight: 800; white-space: nowrap; }
+
+/* 關卡 */
+#levels { max-width: 760px; margin: auto; padding: 20px 16px 32px; }
+#levels > h2 { font-size: 24px; }
+#levels > p { color: var(--soft); margin: 2px 0 16px; }
+#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 14px; }
+.lv { background: var(--card); border-radius: 20px; overflow: hidden; text-align: left; padding: 0; display: flex; flex-direction: column; }
+.lv svg { display: block; width: 100%; height: 118px; background: var(--ground); }
+.lv div { padding: 10px 14px 14px; }
+.lv b { font-weight: 800; font-size: 19px; display: block; }
+.lv span { display: block; font-size: 14px; line-height: 1.45; color: var(--soft); }
+.lv em { font-style: normal; font-weight: 800; font-size: 14px; display: inline-block; margin-top: 8px; }
+.lv.open { outline: 3px solid var(--go); }
+.lv.open em { background: var(--go); color: #fff; border-radius: 10px; padding: 3px 12px; }
+.lv:not(.open) em { color: var(--soft); }
+
+/* 題目 */
+#quiz, #end { max-width: 620px; margin: auto; background: var(--card); min-height: calc(100vh - 60px); }
+.bar { display: flex; align-items: center; gap: 12px; padding: 6px 16px; }
+.bar button { min-height: 44px; font-weight: 800; padding: 0 4px; }
+.bar div { flex: 1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--go); transition: width .3s; }
+#scene svg { display: block; width: 100%; max-height: 250px; }
+.pad { padding: 18px 16px 32px; display: grid; gap: 14px; }
+.pad h2 { font-size: 21px; line-height: 1.45; }
+.say { background: var(--say); border-radius: 4px 18px 18px 18px; padding: 12px 16px; font-weight: 800; font-size: 19px; }
+#opts { display: grid; gap: 10px; }
+#opts button { text-align: left; border: 2px solid var(--line); border-radius: 16px; padding: 13px 15px; min-height: 56px; }
+#opts button:disabled { cursor: default; opacity: .5; }
+#opts button.good { border-color: var(--ok); opacity: 1; }
+#opts button.bad { border-color: var(--no); opacity: 1; }
+#res { display: grid; gap: 12px; }
+#res h2.g { color: var(--ok); }
+#res h2.b { color: var(--no); }
+#end { text-align: center; }
+#end .pad { justify-items: center; padding-top: 30px; }
+#end h2 { font-size: 32px; }
+#end svg { width: 210px; }
+#end ul { list-style: none; margin: 0; padding: 0; width: 100%; text-align: left; }
+#end li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+#end li b { white-space: nowrap; }
+#again { min-height: 44px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header><a href="../index.html">‹ 小鎮</a><h1>訓練中心</h1><div id="prog" role="status"></div></header>
+<main>
+<section id="levels">
+  <h2>選一關開始</h2><p>每關 5 題，答錯可以重來。進度只記在這支手機。</p>
+  <div id="grid"></div>
+</section>
+<section id="quiz" hidden>
+  <div class="bar"><button id="back">回關卡</button><div><i id="fill"></i></div><span id="num"></span></div>
+  <div id="scene"></div>
+  <div class="pad"><h2 id="sit" tabindex="-1"></h2><p class="say" id="say"></p><div id="opts"></div><div id="res" aria-live="polite"></div><p class="note">樣品題目，人物為虛構。正解請由中心確認後再使用。</p></div>
+</section>
+<section id="end" hidden><div class="pad">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><path d="M62 130 48 196l52-22 52 22-14-66z" fill="#b5301e"/><circle cx="100" cy="88" r="82" fill="#f4b731"/><circle cx="100" cy="88" r="68" fill="#fff3cf"/><path d="M52 88 100 46l48 42z" fill="#d43f2a"/><path d="M62 88h76v42H62z" fill="#fff"/><path d="M110 88h28v42h-28z" fill="#ead9b3"/><path d="M100 122c-34-22-12-40 0-25 12-15 34 3 0 25z" fill="#d43f2a"/></svg>
+  <h2 id="et" tabindex="-1">客廳過關</h2><p id="es"></p><ul id="el"></ul>
+  <button class="go" id="home">回關卡</button><button id="again">再玩一次</button>
+</div></section>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const LEVELS = [
+  { id: 'liv', n: '客廳', d: '長輩想回家、家屬抱怨、怎麼說話才親切', open: 1 },
+  { id: 'bus', n: '接送', d: '上下車安全、交接長輩給家屬' },
+  { id: 'aid', n: '急救', d: '跌倒、噎到、走失，第一步先做什麼' },
+  { id: 'fun', n: '帶活動', d: '長輩不想參加、場面冷掉怎麼救' },
+  { id: 'care', n: '照顧', d: '認識每位長輩的照顧重點' },
+  { id: 'off', n: '紀錄通報', d: '表單紀錄、請假、異常通報找誰' },
+];
+// 選項：[文字, 是否正解, 選了之後的結果]
+const Q = [
+  { t: '想回家', who: 'ma', s: '下午三點，林奶奶拿著包包站在門口，越走越急。', say: '我要回家煮飯了，小孩快放學了。', o: [
+    ['跟她說：「還沒四點，現在不能回去喔。」', 0, '奶奶更急了，開始用力推門。她覺得自己被關起來。'],
+    ['跟她說：「女兒已經在路上，馬上就到。」', 0, '奶奶坐下來等。十分鐘後女兒沒出現，她哭了，也不再相信你。'],
+    ['蹲下來看著她：「您在擔心小孩呀？平常都煮什麼給他們吃？」', 1, '奶奶停下腳步，說起她的滷肉。你陪她邊聊邊走回座位。']],
+    w: '她要的不一定是回家，而是有人懂她的擔心。先接住情緒，再慢慢轉移。' },
+  { t: '家屬抱怨', who: 'dau', s: '早上接送時，王小姐把你叫住，聲音很大。', say: '我媽昨天回家褲子是濕的，你們都沒在顧嗎？', o: [
+    ['「讓您擔心了，很抱歉。我去查昨天的紀錄，今天下班前回覆您。」', 1, '王小姐語氣緩了下來：「好，那我等你電話。」'],
+    ['「昨天不是我負責的，我幫您問一下是誰照顧的。」', 0, '王小姐更生氣：「所以沒有人要負責？」'],
+    ['「應該是在車上弄濕的，在中心的時候都還好好的。」', 0, '王小姐馬上去問司機，司機說上車前就濕了。現在兩邊都不信任你。']],
+    w: '先回應她的擔心，不推給同事，也不猜原因。給出明確的回覆時間，並馬上告訴護理師和主任。' },
+  { t: '說沒吃飯', who: 'pa', s: '午餐剛收完，陳爺爺坐在餐桌前不肯走。', say: '怎麼還沒吃飯？你們都不給我吃。', o: [
+    ['「爺爺，您剛剛才吃過，還吃了兩碗，忘記了嗎？」', 0, '爺爺拍桌：「我哪有吃！」旁邊的長輩都看過來，他很難堪。'],
+    ['「您肚子餓啦？我陪您坐，先問護理師有什麼可以吃。」', 1, '爺爺點點頭。你陪他聊以前開的麵店，他的表情放鬆了。'],
+    ['笑一笑說：「好，等一下喔。」然後先去忙別的事。', 0, '爺爺等了二十分鐘沒人來，開始去拿別人桌上的東西吃。']],
+    w: '跟失智長輩爭對錯，只會讓他覺得丟臉。先回應感受。給點心前要確認飲食限制，例如血糖或吞嚥問題。' },
+  { t: '褲子濕了', who: 'pa', s: '大家在客廳唱歌，你發現李爺爺的褲子濕了一片，他低著頭。', say: '……我沒事，不用管我。', o: [
+    ['走到他旁邊，用平常的音量問：「爺爺，是不是尿濕了？」', 0, '歌聲停了，大家都轉頭看。爺爺隔天說不想來了。'],
+    ['先不打擾他，等歌唱完、人散了再帶他去換。', 0, '爺爺又濕又冷坐了半小時，皮膚開始發紅。'],
+    ['靠近他小聲說：「陪我去那邊一下好嗎？」自然地帶他離開。', 1, '爺爺跟著你走，換好褲子又回來唱歌，沒有人發現。']],
+    w: '面子和皮膚都要顧。小聲、快、自然，換完記得記錄。地板如果濕了要馬上擦乾。' },
+  { t: '問別人的事', who: 'dau', s: '張小姐來接媽媽，看著隔壁桌的阿公，小聲問你。', say: '那位阿公怎麼了？是中風嗎？', o: [
+    ['小聲回答：「對，去年中風的，現在好多了。」', 0, '張小姐回去跟鄰居聊起這件事。一週後，阿公的兒子來問是誰說的。'],
+    ['「這是他的隱私，我不方便說。倒是您媽媽今天唱了兩首歌喔！」', 1, '張小姐笑了：「真的？她唱哪一首？」'],
+    ['「這個不能問，我們有規定。」說完就轉身去忙。', 0, '張小姐很尷尬。你守住了隱私，但她覺得這裡的人很兇。']],
+    w: '別人的狀況一句都不說，但可以說得親切。把話題帶回她自己的家人，她反而更開心。' },
+];
+
+/* 關卡圖 */
+const W = (x, y, w = 13, h = 14) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="var(--win)"/>`;
+const box = (w, h, roof, dark, inn = '') => `<path d="M${-w} 0V${-h}H${w}V0z" fill="var(--wall)"/><path d="M${w * .45} 0V${-h}H${w}V0z" fill="var(--shade)"/><path d="M${-w - 8} ${-h}Q${-w * .5} ${-h - 14} 0 ${-h - 36}Q${w * .5} ${-h - 14} ${w + 8} ${-h}z" fill="${roof}"/><path d="M0 ${-h - 36}Q${w * .5} ${-h - 14} ${w + 8} ${-h}H${w * .45}z" fill="${dark}"/>${inn}`;
+const door = (x, c) => `<path d="M${x - 8} 0v-20a8 8 0 0 1 16 0V0z" fill="${c}"/>`;
+const B = {
+  bus: box(34, 36, '#3f8fc4', '#2f74a5', door(-18, '#2f5f7d') + W(2, -28)) + '<g transform="translate(18 5)"><rect x="-4" y="-27" width="48" height="24" rx="6" fill="#f4b731"/><path d="M1-22h11v9H1zM15-22h11v9H15zM29-22h12v9H29z" fill="#fff6dc"/><circle cx="7" cy="-3" r="5" fill="#2b3b36"/><circle cx="34" cy="-3" r="5" fill="#2b3b36"/></g>',
+  off: `<path d="M-36 0v-72h72V0z" fill="var(--wall)"/><path d="M14 0v-72h22V0z" fill="var(--shade)"/><path d="M-41-72h82v-9h-82z" fill="#7b5ea8"/>${W(-28, -62) + W(-8, -62) + W(18, -62) + W(-28, -38) + W(18, -38) + door(-1, '#5b4382')}`,
+  liv: '<path d="M24-88h12v28H24z" fill="#9c4a34"/>' + box(50, 48, '#d43f2a', '#a92f1e', W(-40, -38, 18, 20) + W(24, -38, 18, 20) + door(0, '#8c3a26') + '<path d="M0-55c-12-8-4-15 0-9 4-6 12 1 0 9z" fill="#fff3cf"/>'),
+  aid: box(38, 42, '#2f9e78', '#237a5c', W(-30, -32) + W(20, -32) + door(0, '#1f6049')) + '<circle cy="-54" r="10" fill="#fff"/><path d="M-2-60h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#2f9e78"/>',
+  fun: '<ellipse cy="-4" rx="50" ry="10" fill="var(--path)"/><path d="M-36-5v-40h5v40zM31-5v-40h5v40z" fill="#8a5a34"/><path d="M-46-42Q0-60 0-84 0-60 46-42z" fill="#ef8c2f"/><path d="M0-84Q0-60 46-42H14Q4-60 0-84z" fill="#c96c18"/><path d="M-46-42q8 10 15 0 8 10 16 0 7 10 15 0 8 10 15 0 8 10 16 0 7 10 15 0z" fill="#fff3cf"/><circle cx="-10" cy="-24" r="6" fill="#e9b98c"/><path d="M-18-5q0-14 8-14t8 14z" fill="#d43f2a"/><circle cx="12" cy="-22" r="6" fill="#d9a277"/><path d="M4-5q0-12 8-12t8 12z" fill="#3f8fc4"/>',
+  care: box(38, 38, '#e07a9a', '#b9577a', W(-30, -29) + W(20, -29) + door(0, '#8d3f5a')),
+};
+
+/* 人物 */
+const P = { ma: { h: '#e8e6e2', c: '#b9577a', bun: 1, old: 1 }, pa: { h: '#d8d6d0', c: '#3f7f8c', old: 1, bald: 1 }, dau: { h: '#3a2a26', c: '#ef8c2f', long: 1 } };
+const person = (k, m) => {
+  const p = P[k], up = m === 'happy', bad = m === 'bad';
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${up ? '人物露出笑容' : bad ? '人物很難過' : '人物看起來不安'}"><rect width="400" height="220" fill="${bad ? '#7d93a3' : up ? '#ffd877' : '#f3c69a'}"/><rect x="30" y="24" width="86" height="92" rx="6" fill="#fff"/><path d="M37 31h72v78H37z" fill="${bad ? '#a9b9c4' : '#9bdcea'}"/><path d="M70 31h6v78h-6z" fill="#fff"/><path d="M37 109q20-28 38-12 18-18 34 12z" fill="#66b35c"/><rect x="292" y="40" width="74" height="54" rx="4" fill="#8a5a34"/><path d="M299 47h60v40h-60z" fill="#fff3cf"/><path d="M329 80c-20-13-7-24 0-15 7-9 20 2 0 15z" fill="#d43f2a"/><path d="M70 220v-54q0-22 24-22h212q24 0 24 22v54z" fill="#2f7a63"/><path d="M200 144h106q24 0 24 22v54H200z" fill="#276752"/>
+${p.long ? `<path d="M150 90q0-58 50-58t50 58v66H150z" fill="${p.h}"/>` : ''}${p.bun ? `<circle cx="200" cy="30" r="17" fill="${p.h}"/>` : ''}
+<path d="M130 220q2-62 70-62t70 62z" fill="${p.c}"/><path d="M200 158q68 0 70 62h-40q0-40-30-62z" fill="#0002"/><path d="M186 140h28v22q-14 12-28 0z" fill="#d79f77"/>
+<circle cx="154" cy="98" r="9" fill="#e4ae86"/><circle cx="246" cy="98" r="9" fill="#d79f77"/><path d="M156 88q0-46 44-46t44 46q0 60-44 60t-44-60z" fill="#efbd96"/><path d="M200 42q44 0 44 46 0 60-44 60 28-20 28-60 0-34-28-46z" fill="#e4ae86"/>
+${p.bald ? `<path d="M152 92q-4-28 12-34 0 16-4 32zM248 92q4-28-12-34 0 16 4 32z" fill="${p.h}"/>` : `<path d="M152 90q-4-54 48-54t48 54q-12-26-40-32-24 22-56 32z" fill="${p.h}"/>`}
+<g fill="none" stroke="#3a2a26" stroke-width="4" stroke-linecap="round">${up ? '<path d="M174 96q7-9 14 0M212 96q7-9 14 0M182 118q18 20 36 0"/>' : bad ? '<path d="M172 86l15-7M228 86l-15-7M184 130q16-15 32 0"/>' : '<path d="M173 84l14-4M227 84l-14-4M187 125q13-5 26 0"/>'}</g>
+${up ? '<circle cx="170" cy="112" r="8" fill="#f08a72" opacity=".6"/><circle cx="230" cy="112" r="8" fill="#f08a72" opacity=".6"/>' : '<circle cx="181" cy="97" r="4.5" fill="#3a2a26"/><circle cx="219" cy="97" r="4.5" fill="#3a2a26"/>'}${bad ? '<path d="M232 104q9 13 0 17-9-4 0-17z" fill="#58bfd6"/>' : ''}
+${p.old ? '<g fill="none" stroke="#c98d64" stroke-width="2" stroke-linecap="round"><path d="M186 62q14-5 28 0M165 106l-5 3M235 106l5 3"/></g>' : ''}</svg>`;
+};
+
+/* 狀態 */
+const KEY = 'kaili-training-v1';
+let S = { v: 'levels', i: 0, miss: [0, 0, 0, 0, 0], sel: null, done: false };
+const fresh = () => ({ v: 'quiz', i: 0, sel: null, miss: [0, 0, 0, 0, 0] });
+const go = (c, f) => {
+  Object.assign(S, c);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  draw();
+  if (f) { scrollTo(0, 0); $(f).focus({ preventScroll: true }); }
+};
+const draw = () => {
+  ['levels', 'quiz', 'end'].forEach(v => { $(v).hidden = S.v !== v; });
+  $('prog').textContent = `過關 ${S.done ? 1 : 0}／${LEVELS.length}`;
+  if (S.v === 'levels') {
+    const mid = S.i > 0 || S.sel !== null;
+    $('grid').innerHTML = LEVELS.map(h => {
+      const tag = h.open ? 'button' : 'div';
+      return `<${tag} class="lv${h.open ? ' open' : ''}" ${h.open ? 'id="start"' : ''}><svg viewBox="-70 -98 140 112" aria-hidden="true"><ellipse cx="4" cy="2" rx="62" ry="9" fill="var(--grass2)"/>${B[h.id]}</svg><div><b>${h.n}</b><span>${h.d}</span><em>${!h.open ? '準備中' : mid ? `繼續第 ${S.i + 1} 題` : S.done ? '已過關，再玩一次' : '開始，共 5 題'}</em></div></${tag}>`;
+    }).join('');
+    $('start').onclick = () => go(mid ? { v: 'quiz' } : fresh(), 'sit');
+  }
+  if (S.v === 'quiz') {
+    const q = Q[S.i], a = S.sel !== null ? q.o[S.sel] : null;
+    $('fill').style.width = (S.i + (a && a[1] ? 1 : 0)) * 20 + '%';
+    $('num').textContent = `${S.i + 1}／5`;
+    $('scene').innerHTML = person(q.who, a ? (a[1] ? 'happy' : 'bad') : 'calm');
+    $('sit').textContent = q.s;
+    $('say').textContent = '「' + q.say + '」';
+    $('opts').innerHTML = q.o.map((o, j) => `<button id="o${j}" ${a ? 'disabled' : ''} class="${S.sel === j ? (o[1] ? 'good' : 'bad') : ''}">${o[0]}</button>`).join('');
+    q.o.forEach((o, j) => {
+      $('o' + j).onclick = () => {
+        if (!o[1]) S.miss[S.i]++;
+        go({ sel: j });
+        $('res').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+        $('next').focus({ preventScroll: true });
+      };
+    });
+    $('res').innerHTML = a ? `<h2 class="${a[1] ? 'g' : 'b'}">${a[1] ? '做得好' : '結果是這樣'}</h2><p>${a[2]}</p>${a[1] ? `<p><b>為什麼：</b>${q.w}</p>` : ''}<button class="go" id="next">${a[1] ? (S.i < 4 ? '下一題' : '領徽章') : '重來一次'}</button>` : '';
+    if (a) $('next').onclick = () => !a[1] ? go({ sel: null }, 'sit') : S.i < 4 ? go({ i: S.i + 1, sel: null }, 'sit') : go({ v: 'end', i: 0, sel: null, done: true }, 'et');
+  }
+  if (S.v === 'end') {
+    const n = S.miss.filter(m => !m).length;
+    $('es').textContent = n === 5 ? '五題都一次答對。' : `五題裡有 ${n} 題一次答對。`;
+    $('el').innerHTML = Q.map((q, j) => `<li><span>${q.t}</span><b style="color:var(--${S.miss[j] ? 'no' : 'ok'})">${S.miss[j] ? `試了 ${S.miss[j] + 1} 次` : '一次答對'}</b></li>`).join('');
+  }
+};
+$('back').onclick = () => go({ v: 'levels' });
+$('home').onclick = () => go({ v: 'levels' });
+$('again').onclick = () => go(fresh(), 'sit');
+try {
+  const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (o && o.v) S = { ...S, ...o, v: 'levels' };
+} catch (e) {}
+draw();
+}
+</script>
+</body>
+</html>

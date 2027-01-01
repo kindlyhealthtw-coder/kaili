@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中和愷立日照 長輩啞鈴操</title>
+<meta name="claude:search" content="中和愷立日照的一小時長輩運動課帶操頁：暖身、肌耐力與平衡、喝水、啞鈴肌力、收操、喝水，依序自動播放。畫面上的簡筆長輩坐在椅子上示範動作，全部坐著做，坐輪椅也能跟，旁邊有次數、停住秒數、吸吐氣提示和動作要領，可暫停、跳到上一個或下一個動作、調整四段速度、開語音數數。適合投影讓長輩跟著做，類似團體體操帶動或居家運動教學影片。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 複製自使用者的「長輩啞鈴操」頁，動作與時間未改。
+   只改兩處：加「回小鎮」連結；顏色改用 prefers-color-scheme，舊手機也能顯示。 */
+:root{color-scheme:light dark;--bg:#fffaf4;--ink:#22213a;--mut:#5d5a72;--brand:#e5602f;--brand2:#fde6d8;--card:#ffffff;--line:#eadfd4;--acc:#f6b93b;--fig:#2b3a6b;--safe:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#17141f;--ink:#f4f0ea;--mut:#b9b4c6;--brand2:#3a2420;--card:#221e2c;--line:#3a3446;--fig:#9fb3f0;--safe:#17141f}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--brand);color:#fff;padding-block:clamp(14px,2.2vw,24px)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+.org{font-weight:900;font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0}
+.org small{display:block;font-weight:500;font-size:16px;opacity:.92;margin-top:4px}
+.pill{background:rgba(255,255,255,.18);border-radius:99px;padding:6px 16px;font-size:16px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.home{color:#fff;font-weight:700;font-size:16px;text-decoration:none;flex:1 0 100%;min-height:32px}
+</style>
+<header class="band top"><div class="wrap">
+  <a class="home" href="../../index.html#class">‹ 回小鎮</a>
+  <h1 class="org">中和愷立日照<small>長輩運動課・跟著做（60 分鐘）</small></h1>
+  <span class="pill" id="clock">上課進度 0:00 / 60:00</span>
+</div></header>
+
+<style>
+.plan{padding-bottom:0}
+.segs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.seg{flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:6px 14px;font-weight:700;font-size:16px;line-height:1.25;text-align:left;min-height:48px}
+.seg small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.seg[aria-current=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.seg[aria-current=true] small{color:#fff}
+.seg.done{opacity:.55}
+.prog{height:8px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--brand)}
+</style>
+<section class="band plan"><div class="wrap">
+  <div class="segs" id="segs"></div>
+  <div class="prog"><i id="prog"></i></div>
+</div></section>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:stretch}
+.scene{background:var(--brand2);border-radius:28px;position:relative;overflow:hidden;aspect-ratio:1/1;max-height:560px;width:100%}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.panel{display:flex;flex-direction:column;gap:14px}
+.tag{font-size:16px;font-weight:700;color:var(--brand);margin:0}
+.exname{font-size:clamp(32px,4.4vw,48px);font-weight:900;line-height:1.05;margin:-6px 0 0;text-wrap:balance}
+.goal{color:var(--mut);font-size:17px;margin:-4px 0 0}
+.count{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}
+.big{font-size:clamp(56px,8vw,84px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;grid-row:span 2;color:var(--brand);white-space:nowrap}
+.big span{font-size:.4em;color:var(--mut);font-weight:700;margin-left:2px}
+.breath{font-size:clamp(22px,2.6vw,28px);font-weight:900;line-height:1.2}
+.setinfo{color:var(--mut);font-size:16px}
+.bar{grid-column:1/-1;height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px}
+.tips{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.tips li{padding-left:34px;position:relative;font-size:19px;line-height:1.45}
+.tips li::before{content:"";position:absolute;left:4px;top:.35em;width:18px;height:18px;border-radius:50%;background:var(--acc);box-shadow:inset 0 0 0 5px var(--card)}
+.next{font-size:16px;color:var(--mut);margin:0}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.ctrl button{min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:700;font-size:18px}
+.ctrl .go{background:var(--brand);border-color:var(--brand);color:#fff;flex:1 1 100%;font-size:22px}
+.ctrl button[aria-pressed=true]{border-color:var(--fig);background:var(--fig);color:var(--card)}
+@media(max-width:760px){.stage{grid-template-columns:1fr}.scene{max-height:none}}
+</style>
+<main class="band"><div class="wrap stage">
+  <div class="scene"><svg viewBox="0 0 400 400" id="svg" role="img" aria-label="動作示範動畫"></svg></div>
+  <div class="panel">
+    <p class="tag" id="tag">暖身｜第 1 / 5 個</p>
+    <h2 class="exname" id="exname">坐姿原地踏步</h2>
+    <p class="goal" id="goal"></p>
+    <div class="count" aria-live="polite">
+      <div class="big" id="big">0</div>
+      <div class="breath" id="breath">按「開始上課」</div>
+      <div class="setinfo" id="setinfo"></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+    <ul class="tips" id="tips"></ul>
+    <p class="next" id="next"></p>
+    <div class="ctrl">
+      <button class="go" id="go">開始上課</button>
+      <button id="prev">上一個</button>
+      <button id="nextb">下一個</button>
+      <button id="slow">速度：慢</button>
+      <button id="voice" aria-pressed="false">語音提示</button>
+      <button id="music">配樂：中</button>
+    </div>
+  </div>
+</div></main>
+
+<style>
+.menu h3{font-size:22px;margin:0 0 4px}
+.grp{margin-top:14px}
+.grp h4{margin:0 0 8px;font-size:18px;color:var(--brand)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;font-weight:700;font-size:17px;text-align:left;line-height:1.25}
+.tab small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.tab[aria-current=true]{border-color:var(--brand);box-shadow:inset 0 0 0 2px var(--brand)}
+</style>
+<section class="band menu" style="padding-top:0"><div class="wrap">
+  <h3>動作選單（點一下直接跳過去）</h3>
+  <div id="menu"></div>
+</div></section>
+
+<style>
+.safe{background:var(--fig);color:var(--safe)}
+.safe h3{margin:0 0 10px;font-size:22px}
+.safe ul{margin:0;padding-left:1.2em;display:grid;gap:6px;max-width:72ch}
+.foot{color:var(--mut);font-size:14px;text-align:center;padding:18px 16px 28px}
+</style>
+<section class="band safe"><div class="wrap">
+  <h3>安全提醒</h3>
+  <ul>
+    <li>每人一個啞鈴，0.5～1 公斤就好，第 1 組左手、第 2 組換右手；水瓶用 600 毫升以下，裝半瓶到一瓶水。</li>
+    <li>全部都是坐著做的動作。坐椅子的長輩坐在前半段、雙腳平踩地面；坐輪椅的長輩先把輪子鎖住。</li>
+    <li>不要憋氣：用力時吐氣，放鬆時吸氣。停住的動作也要正常呼吸。</li>
+    <li>停不到秒數就先放下，做得到的次數就好。</li>
+    <li>覺得痛、頭暈、胸悶、喘不過氣就馬上停下來休息。</li>
+    <li>有高血壓、心臟病、關節問題或剛開過刀的長輩，請先問過醫師或物理治療師。</li>
+  </ul>
+</div></section>
+<p class="foot">中和愷立日照・新北市中和區橋和路88號3樓<br>配樂由網頁即時產生，沒有版權問題</p>
+
+<script>
+{
+const R=Math.PI/180;
+const pt=(o,l,d)=>[o[0]+l*Math.cos(d*R),o[1]+l*Math.sin(d*R)];
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const sm=x=>x<.2?ease(x/.2):x<.8?1:1-ease((x-.8)/.2);
+const wave=(t,per)=>.5-.5*Math.cos(t*2*Math.PI/per);
+const n1=v=>v.toFixed(1);
+const SK='#f1c6a3',FG='var(--fig)',PT='#4a4f63',WD='#c98a5a',WD2='#a56b42',HR='#b9b9c4',INK='#2b2b3a',SH='#2a2a33';
+const ln=(a,b,c,w)=>`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+
+function obj(t,h,view){
+  if(!t)return'';
+  const x=n1(h[0]),y=h[1];
+  if(t==='db')return view==='front'
+    ?`<g transform="translate(${x},${n1(y)})"><rect x="-20" y="-4" width="40" height="8" rx="3" fill="#c98f14"/><rect x="-26" y="-12" width="11" height="24" rx="4" fill="var(--acc)"/><rect x="15" y="-12" width="11" height="24" rx="4" fill="var(--acc)"/></g>`
+    :`<circle cx="${x}" cy="${n1(y)}" r="14" fill="var(--acc)"/><circle cx="${x}" cy="${n1(y)}" r="6" fill="#c98f14"/>`;
+  const dy=t==='bottleTop'?-14:0,rot=t==='bottleH'?90:0;
+  return `<g transform="translate(${x},${n1(y+dy)}) rotate(${rot})"><rect x="-9" y="-19" width="18" height="40" rx="6" fill="#7cc3ee" stroke="#2f7fc0" stroke-width="2"/><rect x="-5" y="-26" width="10" height="8" rx="2" fill="#2f7fc0"/><rect x="-8" y="-1" width="16" height="7" fill="#fff" opacity=".7"/></g>`;
+}
+function armF(S,a,mir){
+  const u=mir?180-a.u:a.u,f=mir?180-a.f:a.f;
+  const E=pt(S,a.ul??56,u),H=pt(E,54,f);
+  return {s:ln(S,E,FG,20)+ln(E,H,SK,16)+obj(a.obj,H,'front'),H};
+}
+function armS(S,a){const E=pt(S,64,a.u),H=pt(E,58,a.f);return ln(S,E,FG,20)+ln(E,H,SK,16)+obj(a.obj,H,'side')}
+
+const A=(u,f,obj,ul)=>({u,f,obj,ul});
+const R0=A(100,80),SR=A(92,40),SEAT=A(96,100),HOLD=A(60,35);
+const lg=(t,s)=>({t,s}),L0=lg(2,90),ST=lg(90,90);
+
+function drawFront(s){
+  const sh=s.shY||0,hx=s.headX||0;
+  const a=armF([172,160-sh],s.R||R0,0),b=armF([228,160-sh],s.L||R0,1);
+  return `<rect x="140" y="140" width="120" height="140" rx="14" fill="${WD}" opacity=".5"/>`+ln([132,284],[132,384],WD2,10)+ln([268,284],[268,384],WD2,10)+
+  `<rect x="120" y="270" width="160" height="16" rx="8" fill="${WD}"/>`+ln([184,266],[178,298],PT,30)+ln([216,266],[222,298],PT,30)+ln([178,300],[174,366],PT,24)+ln([222,300],[226,366],PT,24)+
+  `<ellipse cx="170" cy="372" rx="18" ry="8" fill="${SH}"/><ellipse cx="230" cy="372" rx="18" ry="8" fill="${SH}"/>`+
+  `<g transform="rotate(${n1(s.lean||0)} 200 262)"><rect x="166" y="${n1(146-sh*.5)}" width="68" height="${n1(126+sh*.5)}" rx="24" fill="${FG}"/><rect x="192" y="134" width="16" height="18" rx="6" fill="${SK}"/>`+
+  `<circle cx="200" cy="110" r="28" fill="${SK}"/><path d="M172 106 a28 28 0 0 1 56 0 q-6 -10 -16 -10 q-8 -6 -14 0 q-8 -4 -14 2 q-8 2 -12 8z" fill="${HR}"/>`+
+  `<circle cx="${n1(190+hx)}" cy="110" r="3" fill="${INK}"/><circle cx="${n1(210+hx)}" cy="110" r="3" fill="${INK}"/><path d="M${n1(192+hx)} 122 q8 6 16 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`+
+  a.s+b.s+(s.mid?obj(s.mid,[(a.H[0]+b.H[0])/2,(a.H[1]+b.H[1])/2],'front'):'')+`</g>`;
+}
+function drawSide(s){
+  const st=!!s.stand,hip=st?[196,222+(s.dy||0)]:[176,262];
+  let o=st
+    ?`<rect x="256" y="196" width="14" height="108" rx="7" fill="${WD}"/>`+ln([263,300],[263,384],WD2,10)+ln([356,300],[356,384],WD2,10)+`<rect x="256" y="290" width="110" height="14" rx="7" fill="${WD}"/>`
+    :`<rect x="116" y="150" width="15" height="142" rx="7" fill="${WD}"/>`+ln([136,290],[136,384],WD2,10)+ln([246,290],[246,384],WD2,10)+`<rect x="124" y="274" width="134" height="16" rx="8" fill="${WD}"/>`;
+  const tA=s.tA??-88,S=pt(hip,104,tA);
+  const leg=(g,h)=>{const K=pt(h,st?76:86,g.t),An=pt(K,st?78:100,g.s);
+    const T=st&&Math.abs(g.s-90)<1?[An[0]+28-3*(s.toe||0),380-16*(s.toe||0)]:pt(An,28,g.s-90-(st?0:32*(s.toe||0)));
+    return ln(h,K,PT,st?24:26)+ln(K,An,PT,22)+ln(An,T,SH,12)};
+  const base=st?ST:L0,na=s.near||(st?HOLD:SR);
+  o+=`<g opacity=".55">${armS([S[0]-7,S[1]-4],s.far||na)}</g><g opacity=".6">${leg(s.fl||base,[hip[0]-6,hip[1]-3])}</g>`;
+  o+=ln(hip,S,FG,40)+leg(s.nl||base,hip);
+  const C=pt(S,46,tA);C[0]+=6;
+  o+=`<circle cx="${n1(C[0])}" cy="${n1(C[1])}" r="27" fill="${SK}"/><path d="M${n1(C[0]-27)} ${n1(C[1])} a27 27 0 0 1 48 -19 q-14 -4 -22 4 q-10 -2 -18 6 q-6 6 -8 9z" fill="${HR}"/>`+
+    `<circle cx="${n1(C[0]+14)}" cy="${n1(C[1]-2)}" r="3" fill="${INK}"/><path d="M${n1(C[0]+12)} ${n1(C[1]+10)} q6 5 11 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  return o+armS(S,na);
+}
+function drawWater(t){
+  const lv=-60+130*Math.min(1,t/300),w=5*Math.sin(t*2.2);
+  return `<g transform="translate(200,215)"><rect x="-62" y="-112" width="124" height="204" rx="30" fill="#e6f4fd" stroke="#2f7fc0" stroke-width="6"/><rect x="-28" y="-144" width="56" height="34" rx="8" fill="#2f7fc0"/>`+
+  `<clipPath id="cp"><rect x="-59" y="-109" width="118" height="198" rx="27"/></clipPath><path clip-path="url(#cp)" d="M-70 ${n1(lv+w)} Q-35 ${n1(lv-12-w)} 0 ${n1(lv+w)} T70 ${n1(lv+w)} V100 H-70Z" fill="#7cc3ee"/>`+
+  `<text x="0" y="20" text-anchor="middle" font-size="34" font-weight="900" fill="#1d5f93">喝水</text></g>`;
+}
+const altLeg=(sd,act,base)=>sd?{nl:base,fl:act}:{nl:act,fl:base};
+
+const SEGS=[
+ {name:'暖身',items:[
+  {name:'聳肩放鬆',goal:'放鬆肩膀和脖子',type:'flow',fd:54,gap:15,tips:['手自然放在大腿上','肩膀往上聳到耳朵','再慢慢放下來'],
+   pose:(p,sd,t)=>({view:'front',shY:12*wave(t,3)}),cue:t=>t%3<1.5?'肩膀往上・吸氣':'放下來・吐氣'},
+  {name:'轉頭左右看',goal:'活動脖子',type:'flow',fd:54,gap:15,tips:['背打直','慢慢轉頭，不要太快','轉到不舒服就停'],
+   pose:(p,sd,t)=>({view:'front',headX:9*Math.sin(t*2*Math.PI/5)}),cue:()=>'慢慢看左邊、看右邊'},
+  {name:'手臂畫圈',goal:'活動肩關節',type:'flow',fd:54,gap:15,tips:['雙手往兩邊打開','手臂畫小圈圈','累了可以放下休息'],
+   pose:(p,sd,t)=>{const d=t%60<30?1:-1,g=d*t*2*Math.PI/2.5,a=A(180+9*Math.sin(g),182+12*Math.cos(g));return{view:'front',L:a,R:a}},cue:t=>t%60<30?'往前畫小圈':'換方向，往後畫圈'},
+  {name:'坐姿原地踏步',goal:'讓身體熱起來',type:'flow',fd:54,gap:15,tips:['坐在椅子前半段','雙腳輪流抬起來','手跟著前後擺','腳不方便或坐輪椅的長輩，改做雙手往前舉'],
+   pose:(p,sd,t)=>{const w=Math.sin(t*2*Math.PI/1.6),a=Math.max(0,w),b=Math.max(0,-w);return{view:'side',nl:lg(2-24*a,90-14*a),fl:lg(2-24*b,90-14*b),near:A(90-22*w,55-25*w),far:A(90+22*w,55+25*w)}},cue:()=>'左右腳輪流踏步'},
+  {name:'拍拍手',goal:'活動手臂・提振精神',type:'flow',fd:54,gap:15,tips:['雙手在胸前拍手','跟著音樂的節拍','拍大聲一點也可以'],
+   pose:(p,sd,t)=>{const q=wave(t,1),a=A(95,lerp(-100,-55,q));return{view:'front',L:a,R:a}},cue:()=>'跟著節拍拍拍手'},
+  {name:'左右出拳',goal:'活動肩膀和手臂',type:'flow',fd:54,gap:15,tips:['手握拳放在胸前','左右手輪流往前出拳','不用太用力，手不要甩直'],
+   pose:(p,sd,t)=>{const w=Math.sin(t*2*Math.PI/2),a=Math.max(0,w),b=Math.max(0,-w);return{view:'side',near:A(lerp(140,-2,b),lerp(-40,-2,b)),far:A(lerp(140,-2,a),lerp(-40,-2,a))}},cue:()=>'左拳、右拳，輪流出拳'},
+  {name:'腳尖點地',goal:'活動腳踝・暖小腿',type:'flow',fd:54,gap:15,tips:['腳跟踩在地上','腳尖翹起來，再放下','跟著節拍點點點','腳不方便或坐輪椅的長輩，改做雙手往前舉'],
+   pose:(p,sd,t)=>({view:'side',toe:wave(t,1.5)}),cue:()=>'腳尖翹起來、放下'},
+  {name:'雙手往上伸',goal:'伸展上半身',type:'flow',fd:54,gap:15,tips:['雙手慢慢舉高','往上伸的時候吸氣','放下的時候吐氣'],
+   pose:(p,sd,t)=>{const q=wave(t,4),a=A(lerp(100,262,q),lerp(80,282,q));return{view:'front',L:a,R:a}},cue:t=>t%4<2?'吸氣・雙手往上':'吐氣・慢慢放下'}
+ ]},
+ {name:'肌耐力・平衡',items:[
+  {name:'水瓶頂在頭上',goal:'肩膀耐力・坐姿平衡',type:'hold',vars:[['B','雙手一起扶'],['L','左手'],['R','右手']],tips:['水瓶放在頭頂扶好','背打直、眼睛看前面','停住時正常呼吸'],
+   pose:(p,v)=>{const a=A(lerp(100,250,p),lerp(80,-35,p),v==='B'?0:'bottleTop');return{view:'front',L:v==='R'?R0:a,R:v==='L'?R0:a,mid:v==='B'?'bottleTop':0}}},
+  {name:'手平舉停在前方',goal:'肩膀和手臂耐力',type:'hold',vars:[['B','雙手'],['L','左手'],['R','右手']],tips:['雙手時：兩手一起握住水瓶','單手時：水瓶換到舉起來的那隻手','手舉到肩膀高度，停住','肩膀放鬆，不要聳肩'],
+   pose:(p,v)=>{const a=A(lerp(86,-2,p),lerp(84,-4,p)),b=A(lerp(86,-2,p),lerp(84,-4,p),'bottle'),r=A(92,40);return{view:'side',near:v==='L'?r:b,far:v==='L'?b:v==='R'?r:a}}},
+  {name:'飛機手',goal:'肩膀和上背耐力',type:'hold',vars:[['B','雙手'],['L','左手'],['R','右手']],tips:['手往旁邊打開','手掌朝下，像飛機翅膀','手舉不高沒關係'],
+   pose:(p,v)=>{const a=A(lerp(100,180,p),lerp(80,180,p));return{view:'front',L:v==='R'?R0:a,R:v==='L'?R0:a}}},
+  {name:'水瓶高舉過頭',goal:'肩膀耐力・挺胸',type:'hold',vars:[['B','雙手拿一瓶'],['L','左手'],['R','右手']],tips:['水瓶慢慢舉過頭，停住','腰不要往後仰','舉不直也沒關係'],
+   pose:(p,v)=>{if(v==='B'){const a=A(lerp(100,255,p),lerp(80,315,p));return{view:'front',L:a,R:a,mid:'bottleH'}}
+     const a=A(lerp(100,258,p),lerp(80,272,p),'bottle');return{view:'front',L:v==='R'?R0:a,R:v==='L'?R0:a}}},
+  {name:'坐姿伸腿停住',goal:'大腿前側耐力',type:'hold',vars:[['B','雙腳一起'],['L','左腳'],['R','右腳']],tips:['雙手扶住椅子兩邊','腳往前伸直，停住','腳尖朝上','雙腳太累就換單腳','腳不方便或坐輪椅的長輩，改做雙手往前舉'],
+   pose:(p,v)=>{const a=lg(2,lerp(90,6,p));return{view:'side',near:SEAT,nl:v==='L'?L0:a,fl:v==='R'?L0:a}}},
+  {name:'坐姿抬膝',goal:'大腿和腹部・坐姿平衡',type:'hold',vars:[['L','左腳'],['R','右腳']],tips:['雙手扶住椅子兩邊','膝蓋往上抬','身體不要往後倒','腳不方便或坐輪椅的長輩，改做雙手往前舉'],
+   pose:(p,v,t)=>{const up=q=>lg(lerp(2,-24,q),lerp(90,74,q));
+     if(v==='M'){const w=Math.sin(t*2*Math.PI/3);return{view:'side',near:SEAT,nl:up(p*Math.max(0,w)),fl:up(p*Math.max(0,-w))}}
+     return{view:'side',near:SEAT,nl:v==='L'?L0:up(p),fl:v==='R'?L0:up(p)}}},
+  {name:'身體前傾伸手',goal:'坐姿平衡・腹背耐力',type:'hold',vars:[['B','雙手往前伸'],['L','左手往前伸'],['R','右手往前伸']],tips:['屁股坐穩，背打直','身體微微往前傾，手往前伸，停住','前傾一點點就好，不要往前跌'],
+   pose:(p,v)=>{const a=A(lerp(92,-8,p),lerp(40,-8,p)),r=A(92,40);return{view:'side',tA:lerp(-88,-72,p),near:v==='L'?r:a,far:v==='R'?r:a}}},
+  {name:'W 字手停住',goal:'上背和肩膀耐力・挺胸',type:'hold',vars:[['B','雙手'],['L','左手'],['R','右手']],tips:['手肘彎起來，手舉到耳朵旁邊','像寫一個 W 字，胸口打開','肩膀放鬆，不要聳肩'],
+   pose:(p,v)=>{const a=A(lerp(100,172,p),lerp(80,268,p));return{view:'front',L:v==='R'?R0:a,R:v==='L'?R0:a}}}
+ ]},
+ {name:'喝水',water:1,items:[{name:'喝水休息',goal:'補充水分',water:1,tips:['小口小口慢慢喝','可以起來走一走、上廁所','擦擦汗，準備拿啞鈴']}]},
+ {name:'肌力（一個啞鈴）',items:[
+  {name:'坐姿二頭彎舉',goal:'上臂前側（二頭肌）',type:'reps',tips:['第 1 組左手拿啞鈴，第 2 組換右手','背靠椅背，坐穩','手肘貼住身體，不要往前跑','往上彎時吐氣，放下時吸氣','慢慢放下，不要甩'],
+   pose:p=>{const a=A(lerp(86,80,p),lerp(80,-72,p),'db');return{view:'side',near:a,far:a}}},
+  {name:'坐姿肩上推舉',goal:'肩膀',type:'reps',tips:['第 1 組左手拿啞鈴，第 2 組換右手','啞鈴先舉到耳朵旁邊','往上推時吐氣，放下時吸氣','手臂不用完全打直','肩膀不舒服就推低一點'],
+   pose:p=>{const a=A(lerp(168,250,p),lerp(270,262,p),'db');return{view:'front',L:a,R:a}}},
+  {name:'側平舉',goal:'肩膀外側',type:'reps',tips:['第 1 組左手拿啞鈴，第 2 組換右手','手肘微彎','往兩邊舉到肩膀高度就好','不要聳肩','慢慢放下'],
+   pose:p=>{const a=A(lerp(100,182,p),lerp(92,186,p),'db');return{view:'front',L:a,R:a}}},
+  {name:'前平舉',goal:'肩膀前側',type:'reps',tips:['第 1 組左手拿啞鈴，第 2 組換右手','手臂往前舉到肩膀高度','身體不要往後仰','慢慢放下'],
+   pose:p=>{const a=A(lerp(86,-2,p),lerp(84,-4,p),'db');return{view:'side',near:a,far:a}}},
+  {name:'坐姿划船',goal:'上背',type:'reps',tips:['第 1 組左手拿啞鈴，第 2 組換右手','身體稍微往前傾，背打直','手肘往後拉，夾背','拉的時候吐氣'],
+   pose:p=>{const a=A(lerp(84,142,p),lerp(90,72,p),'db');return{view:'side',tA:-66,near:a,far:a}}},
+  {name:'擴胸夾背',goal:'胸口和上背',type:'reps',tips:['第 1 組左手拿啞鈴，第 2 組換右手','手肘彎 90 度，舉到肩膀高度','手肘先在胸前靠近','再往兩邊打開，夾背','打開時吸氣'],
+   pose:p=>{const a=A(lerp(176,180,p),lerp(266,270,p),'db',lerp(14,56,p));return{view:'front',L:a,R:a}}},
+  {name:'坐姿伸膝',goal:'大腿前側',type:'reps',alt:1,sn:['右腳','左腳'],tips:['雙手扶住椅子兩邊','腳往前踢直，再慢慢放下','左右腳輪流','腳不方便或坐輪椅的長輩，改做雙手往前舉'],
+   pose:(p,sd)=>({view:'side',near:SEAT,...altLeg(sd,lg(2,lerp(90,8,p)),L0)})},
+  {name:'坐姿抬膝',goal:'大腿和髖部',type:'reps',alt:1,sn:['右腳','左腳'],tips:['雙手扶住椅子兩邊','膝蓋往上抬，再慢慢放下','身體不要往後倒','左右腳輪流','腳不方便或坐輪椅的長輩，改做雙手往前舉'],
+   pose:(p,sd)=>({view:'side',near:SEAT,...altLeg(sd,lg(lerp(2,-26,p),lerp(90,72,p)),L0)})}
+ ]},
+ {name:'收操',items:[
+  {name:'雙手上舉左右擺',goal:'伸展身體兩側',type:'flow',tips:['雙手舉高','身體慢慢左右擺','屁股坐穩不離開椅子'],
+   pose:(p,sd,t)=>{const a=A(258,282);return{view:'front',L:a,R:a,lean:8*Math.sin(t*2*Math.PI/6)}},cue:()=>'慢慢左右擺'},
+  {name:'側彎伸展',goal:'伸展腰側',type:'flow',tips:['一手舉高','身體往另一邊彎','停住 10 秒，左右輪流'],
+   pose:(p,sd,t)=>{const s=Math.floor(t/10)%2,q=sm((t%10)/10),u=A(lerp(100,265,q),lerp(80,300,q));return{view:'front',L:s?R0:u,R:s?u:R0,lean:(s?10:-10)*q}},cue:t=>Math.floor(t/10)%2?'右手舉高，往左彎':'左手舉高，往右彎'},
+  {name:'抱臂伸展肩膀',goal:'伸展肩膀後側',type:'flow',tips:['一手橫過胸前','另一手扣住手肘往身體拉','停住 15 秒，左右輪流'],
+   pose:(p,sd,t)=>{const s=Math.floor(t/15)%2,q=sm((t%15)/15),a=A(lerp(100,15,q),lerp(80,0,q)),h=A(lerp(100,95,q),lerp(80,-79,q));return{view:'front',L:s?h:a,R:s?a:h}},cue:t=>Math.floor(t/15)%2?'換右手':'左手橫過胸前'},
+  {name:'坐姿前彎伸腿',goal:'伸展大腿後側',type:'flow',tips:['一腳往前伸直，腳跟著地','身體慢慢往前彎，手往腳尖伸','到緊緊的就停，不要硬壓','30 秒換腳','腳不方便或坐輪椅的長輩，改做雙手往前舉'],
+   pose:(p,sd,t)=>{const s=1-Math.floor(t/30)%2,q=wave(t,10),a=A(lerp(70,35,q),lerp(60,30,q));return{view:'side',tA:lerp(-88,-64,q),near:a,far:a,...altLeg(s,lg(2,8),L0)}},cue:t=>Math.floor(t/30)%2?'右腳伸直，慢慢往前彎':'左腳伸直，慢慢往前彎'},
+  {name:'深呼吸',goal:'放鬆，讓心跳慢下來',type:'flow',tips:['鼻子慢慢吸氣，手打開','嘴巴慢慢吐氣，手放下','眼睛可以閉起來'],
+   pose:(p,sd,t)=>{const q=wave(t,8),a=A(lerp(100,212,q),lerp(80,222,q));return{view:'front',L:a,R:a}},cue:t=>t%8<4?'鼻子吸氣・手慢慢打開':'嘴巴吐氣・手慢慢放下'}
+ ]},
+ {name:'喝水',water:1,items:[{name:'喝水休息',goal:'今天辛苦了',water:1,tips:['小口小口慢慢喝','拍拍手，謝謝大家','今天也很棒！']}]}
+];
+
+const REPS=10,D=4,HOLD_S=20;
+function phases(it){
+  if(it.water)return[{k:'water',dur:300}];
+  const P=[{k:'prep',dur:it.gap||6}];
+  if(it.type==='reps')for(let s=1;s<=2;s++){P.push({k:'reps',dur:REPS*D,set:s});if(s<2)P.push({k:'rest',dur:25})}
+  else if(it.type==='hold'){const n=it.vars.length;it.vars.forEach((v,r)=>{P.push({k:'hold',dur:HOLD_S+3,r,v:v[0],vn:v[1],n});if(r<n-1)P.push({k:'rest',dur:15})})}
+  else P.push({k:'flow',dur:it.fd||114});
+  return P;
+}
+const ITEMS=[];
+SEGS.forEach((g,gi)=>{g.start=null;g.items.forEach((it,k)=>{it.g=gi;it.k=k;it.P=phases(it);it.dur=it.P.reduce((a,b)=>a+b.dur,0);ITEMS.push(it)})});
+let acc=0;ITEMS.forEach(it=>{it.off=acc;acc+=it.dur});const TOTAL=acc;
+SEGS.forEach(g=>{g.off=g.items[0].off;g.dur=g.items.reduce((a,b)=>a+b.dur,0)});
+
+const $=id=>document.getElementById(id);
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const ZH=['','一','二','三','四','五','六','七','八','九','十'];
+const SPD=[[1,'正常'],[.8,'慢'],[.65,'較慢'],[.5,'很慢']];let sp_i=1;
+let idx=0,ph=0,t=0,mt=0,running=false,finished=false,voice=false,last=0,lastKey='';
+
+const SG=SEGS.map((g,i)=>g.water?'water':['warm','endure','','strength','cool'][i]);
+const MU=(()=>{
+ const VOLS=[0,.3,.55,.85],VN=['關','小聲','中','大'];
+ const I=[0,4,7],VI=[-3,0,4],IV=[5,9,12],V=[7,11,14];
+ const ST={
+  warm:{bpm:104,key:62,prog:[I,VI,IV,V],lead:'piano',dens:'hi',bass:'oom',comp:'off',drum:'light',sp:1},
+  strength:{bpm:112,key:60,prog:[I,IV,V,I],lead:'piano',dens:'hi',bass:'march',comp:'off',drum:'march',sp:1},
+  endure:{bpm:80,key:65,prog:[I,VI,IV,V],lead:'bell',dens:'mid',bass:'long',comp:'arp',pad:1},
+  cool:{bpm:58,key:57,prog:[IV,I,VI,V],lead:'erhu',dens:'lo',bass:'long',pad:1,sp:1},
+  water:{bpm:72,key:62,prog:[I,IV,VI,V],lead:'bell',dens:'lo',bass:'long',comp:'arp',pad:1}
+ };
+ const RH={hi:[[0,2,4,6,8,12],[0,4,6,8,10,12],[0,3,4,8,12],[0,2,4,8,10,12,14]],mid:[[0,4,8,12],[0,6,8,12],[0,4,8],[0,8,10,12]],lo:[[0,8],[0],[0,4,8],[0,12]]};
+ const POOL=[0,2,4,7,9,12,14,16,19,21,24];
+ const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ function gen(S,seed,end){
+  const r=rng(seed),M=new Array(64);let cur=4,lastS=0;
+  for(let b=0;b<4;b++){
+   const rh=RH[S.dens][Math.floor(r()*4)],ch=S.prog[b].map(x=>((x%12)+12)%12);
+   rh.forEach((st,j)=>{
+    if(j===0){let best=cur,bd=99;POOL.forEach((p,i)=>{const d=Math.abs(i-cur);if(ch.includes(p%12)&&d<bd){bd=d;best=i}});cur=best}
+    else cur=Math.max(0,Math.min(POOL.length-1,cur+[-2,-1,-1,1,1,2,0][Math.floor(r()*7)]));
+    const s=b*16+st;M[s]={len:(j<rh.length-1?rh[j+1]:16)-st,m:POOL[cur]};lastS=s;
+   });
+  }
+  if(end){const n=M[lastS];n.m=n.m<6?0:n.m<18?12:24}
+  return M;
+ }
+ let ctx,master,bus,nbuf,style='warm',vol=2,want=false,on=false,ducked=false,nextT=0,step=0,timer=0,mels=[];
+ const mf=m=>440*2**((m-69)/12);
+ const mk=()=>{const S=ST[style],h=style.length*97+style.charCodeAt(0)*13;mels=[gen(S,h,0),gen(S,h+11,1)]};
+ const tf=()=>ST[style].sp?.6+.4*SPD[sp_i][0]:1;
+ const sdur=()=>60/(ST[style].bpm*tf())/4;
+ function init(){
+  if(ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  ctx=new AC();master=ctx.createGain();master.gain.value=0;
+  const cp=ctx.createDynamicsCompressor();master.connect(cp);cp.connect(ctx.destination);
+  bus=ctx.createGain();bus.connect(master);
+  const d=ctx.createDelay(1),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),wet=ctx.createGain();
+  d.delayTime.value=.33;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2200;wet.gain.value=.25;
+  bus.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet);wet.connect(master);
+  nbuf=ctx.createBuffer(1,ctx.sampleRate/2|0,ctx.sampleRate);const c=nbuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;
+  return true;
+ }
+ function g8(t,a,pk,len,out){const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+len);g.connect(out||bus);return g}
+ function osc(type,f,t,len,g,det){const o=ctx.createOscillator();o.type=type;o.frequency.value=f;if(det)o.detune.value=det;o.connect(g);o.start(t);o.stop(t+len+.05);return o}
+ function lead(k,m,t,len){
+  const f=mf(m);
+  if(k==='piano'){const L=Math.min(len*1.8+.25,2.2);osc('triangle',f,t,L,g8(t,.006,.2,L));osc('sine',f*2,t,.5,g8(t,.006,.045,.5))}
+  else if(k==='bell'){const L=len+1.4;osc('sine',f,t,L,g8(t,.01,.17,L));osc('sine',f*3.01,t,.6,g8(t,.005,.025,.6))}
+  else{
+   const L=Math.max(len,.4),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;lp.Q.value=2;
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.14);g.gain.setValueAtTime(.09,t+L*.8);g.gain.exponentialRampToValueAtTime(.0001,t+L+.3);
+   g.connect(lp);lp.connect(bus);
+   const o=osc('sawtooth',f,t,L+.3,g);o.frequency.setValueAtTime(f*.97,t);o.frequency.exponentialRampToValueAtTime(f,t+.08);
+   const lf=ctx.createOscillator(),lg=ctx.createGain();lf.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.012,t+.35);lf.connect(lg);lg.connect(o.frequency);lf.start(t);lf.stop(t+L+.35);
+  }
+ }
+ function bass(m,t,L){osc('triangle',mf(m),t,L,g8(t,.008,.24,L,master));osc('sine',mf(m),t,L,g8(t,.008,.14,L,master))}
+ function pad(ch,k,t,L){ch.forEach(x=>{const g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.02,t+.5);g.gain.setValueAtTime(.02,t+L*.85);g.gain.exponentialRampToValueAtTime(.0001,t+L+.4);
+  g.connect(lp);lp.connect(bus);[-8,8].forEach(d=>osc('sawtooth',mf(k+x),t,L+.4,g,d))})}
+ function kick(t,v){const o=ctx.createOscillator();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);o.connect(g8(t,.003,.5*v,.22,master));o.start(t);o.stop(t+.25)}
+ function nz(t,v,type,fr,L){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter();s.buffer=nbuf;f.type=type;f.frequency.value=fr;s.connect(f);f.connect(g8(t,.002,v,L,master));s.start(t);s.stop(t+L+.02)}
+ function play(i,t){
+  const S=ST[style],sd=sdur(),ps=i%64,bar=ps>>4,bs=i&15,ch=S.prog[bar],k=S.key,n=mels[(i>>6)&1][ps],br=k-12+ch[0];
+  if(n)lead(S.lead,k+n.m,t,n.len*sd);
+  if(S.bass==='oom'){if(bs===0)bass(br,t,sd*3);if(bs===8)bass(br+7,t,sd*3)}
+  else if(S.bass==='march'){if(bs%4===0)bass(br+(bs%8?7:0),t,sd*2.5)}
+  else if(bs===0)bass(br,t,sd*15);
+  if(S.comp==='off'&&(bs===4||bs===12))ch.forEach(x=>osc('triangle',mf(k+x),t,.25,g8(t,.005,.05,.25)));
+  if(S.comp==='arp'&&bs%2===0)osc('sine',mf(k+12+ch[(bs>>1)%3]),t,.6,g8(t,.01,.05,.6));
+  if(S.pad&&bs===0)pad(ch,k,t,sd*16);
+  if(S.drum==='light'){if(bs===0||bs===8)kick(t,.6);if(bs%2===0)nz(t,bs%4?.05:.03,'highpass',7000,.05)}
+  if(S.drum==='march'){if(bs%4===0)kick(t,.7);if(bs===4||bs===12)nz(t,.14,'bandpass',1500,.1);if(bs%4===2)nz(t,.05,'highpass',7000,.05)}
+ }
+ function tick(){if(!on||!ctx)return;if(nextT<ctx.currentTime)nextT=ctx.currentTime+.05;while(nextT<ctx.currentTime+.25){play(step,nextT);nextT+=sdur();step++}}
+ function gain(){if(ctx)master.gain.setTargetAtTime(on?VOLS[vol]*(ducked?.3:1):0,ctx.currentTime,.12)}
+ function upd(){
+  if(want&&vol&&init()){if(ctx.resume)ctx.resume();if(!on){on=true;nextT=ctx.currentTime+.08}if(!timer)timer=setInterval(tick,40)}
+  else on=false;
+  gain();
+ }
+ mk();
+ return{
+  set(s){if(!s||s===style)return;style=s;step=0;mk();if(ctx)nextT=ctx.currentTime+.08},
+  run(b){want=b;upd()},
+  cyc(){vol=(vol+1)%4;upd();return VN[vol]},
+  duck(b){ducked=b;gain()}
+ };
+})();
+let sid=0;
+function say(s){if(!voice||!s)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s),id=++sid;u.lang='zh-TW';u.rate=.9;const un=()=>{if(id===sid)MU.duck(false)};u.onend=un;u.onerror=un;MU.duck(true);setTimeout(un,6000);speechSynthesis.speak(u)}catch(e){}}
+
+$('segs').innerHTML=SEGS.map((g,i)=>`<button class="seg" data-g="${i}">${g.name}<small>${Math.round(g.dur/60)} 分鐘</small></button>`).join('');
+$('menu').innerHTML=SEGS.filter(g=>!g.water).map(g=>`<div class="grp"><h4>${g.name}</h4><div class="tabs">${g.items.map(it=>`<button class="tab" data-i="${ITEMS.indexOf(it)}">${it.k+1}. ${it.name}<small>${it.goal}</small></button>`).join('')}</div></div>`).join('');
+
+function enter(i){
+  idx=Math.max(0,Math.min(ITEMS.length-1,i));ph=0;t=0;mt=0;lastKey='';finished=false;
+  const it=ITEMS[idx],g=SEGS[it.g];
+  $('tag').textContent=g.water?g.name:`${g.name}｜第 ${it.k+1} / ${g.items.length} 個`;
+  $('exname').textContent=it.name;$('goal').textContent=(it.water?'':'練到：')+it.goal;
+  $('tips').innerHTML=it.tips.map(s=>`<li>${s}</li>`).join('');
+  const nx=ITEMS[idx+1];$('next').textContent=nx?'下一個：'+nx.name:'這是最後一段';
+  document.querySelectorAll('.seg').forEach((b,k)=>{b.setAttribute('aria-current',k===it.g);b.classList.toggle('done',k<it.g)});
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===idx));
+  MU.set(SG[it.g]);
+}
+
+const ONE=it=>it.type==='reps'&&!it.alt;
+function one(sp,h){if(sp.view==='front'){if(h==='R')sp.L=R0;else sp.R=R0}else{const r=sp.tA?A(80,85):SR;if(h==='R')sp.far=r;else sp.near=r}return sp}
+function view(spec){return spec.view==='side'?drawSide(spec):drawFront(spec)}
+function render(){
+  const it=ITEMS[idx],P=it.P[ph];
+  const rem=Math.max(0,Math.ceil(P.dur-t));
+  let svg,big,unit='',msg='',info='',key='',sp='',frac;
+  const pre=it.P.slice(0,ph).reduce((a,b)=>a+b.dur,0);frac=(pre+t)/it.dur;
+  if(finished){svg=drawWater(300);big='完成';msg='今天的課結束了，大家都很棒！';info='';frac=1}
+  else if(P.k==='water'){svg=drawWater(t);big=mmss(rem);msg='喝水休息時間';info='時間到會自動進到下一段';key='w';sp='喝水時間'}
+  else if(P.k==='prep'){svg=view(ONE(it)?one(it.pose(0,0,0),'L'):it.pose(0,0,0));big=rem;unit='秒';msg='準備：'+it.name;info=ONE(it)?'左手 10 下 → 換右手 10 下':it.type==='reps'?'2 組 × 10 下':it.type==='hold'?it.vars.map(v=>v[1]).join(' → ')+`，各停 ${HOLD_S} 秒`:`跟著做 ${Math.round(it.dur/60)} 分鐘`;key='p';sp='下一個，'+it.name}
+  else if(P.k==='rest'){svg=view(ONE(it)?one(it.pose(0,0,0),'R'):it.pose(0,0,0));big=rem;unit='秒';msg=ONE(it)?'休息一下，啞鈴換到右手':'休息一下，甩甩手';info=ONE(it)?'等一下換右手做 10 下':it.type==='reps'?'等一下做第 2 組':'下一回：'+it.P[ph+1].vn;key='r'+ph;sp=ONE(it)?'休息一下，換右手':'休息一下'}
+  else if(P.k==='reps'){
+    const rep=Math.min(REPS,Math.floor(t/D)+1),x=(t%D)/D;
+    const p=x<.375?ease(x/.375):x<.5?1:x<.875?1-ease((x-.5)/.375):0,sd=it.alt?rep%2:0;
+    const hd=P.set===1?'L':'R';svg=view(ONE(it)?one(it.pose(p,sd,t),hd):it.pose(p,sd,t));big=rep;unit='/10';msg=x<.5?'吐氣・慢慢用力':'吸氣・慢慢放回';
+    info=ONE(it)?`第 ${P.set} 組・${hd==='R'?'右手':'左手'}拿啞鈴`:`第 ${P.set} 組，共 2 組`+(it.alt?'・'+it.sn[sd]:'');key='n'+ph+'-'+rep;sp=ZH[rep];
+  }else if(P.k==='hold'){
+    const H=P.dur-3,p=t<1.5?ease(t/1.5):t<1.5+H?1:1-ease(Math.min(1,(t-1.5-H)/1.5));
+    svg=view(it.pose(p,P.v,t-1.5));
+    if(t<1.5){msg=P.vn+'・慢慢舉起來';big=H;key='h'+ph;sp=P.vn}
+    else if(t<1.5+H){msg='停住！保持呼吸';big=Math.ceil(1.5+H-t);key='s'+ph;sp='停住'}
+    else{msg='慢慢放下';big=0;key='d'+ph;sp='放下'}
+    unit='秒';info=`第 ${P.r+1} 回，共 ${P.n} 回・${P.vn}`;
+  }else{svg=view(it.pose(0,0,mt));big=mmss(rem);msg=it.cue(mt);info='跟著做，量力而為'}
+  $('svg').innerHTML=`<ellipse cx="200" cy="384" rx="150" ry="12" fill="#000" opacity=".08"/>`+svg;
+  $('big').innerHTML=`${big}<span>${unit}</span>`;
+  if(!running&&!finished&&(t>0||mt>0))msg='暫停中';
+  if($('breath').textContent!==msg)$('breath').textContent=msg;
+  $('setinfo').textContent=info;
+  $('bar').style.width=(frac*100).toFixed(1)+'%';
+  const done=finished?TOTAL:it.off+pre+t;
+  $('prog').style.width=(done/TOTAL*100).toFixed(2)+'%';
+  $('clock').textContent=`上課進度 ${mmss(done)} / ${mmss(TOTAL)}`;
+  if(running&&key&&key!==lastKey){lastKey=key;say(sp)}
+}
+
+function frame(now){
+  const dt=last?Math.min(now-last,100)/1000:0;last=now;
+  if(running&&!finished){
+    const P=ITEMS[idx].P[ph];
+    const v=SPD[sp_i][0];
+    t+=dt*(P.k==='reps'?v:1);if(P.k==='flow')mt+=dt*v;
+    if(t>=P.dur){
+      t-=P.dur;ph++;mt=0;
+      if(ph>=ITEMS[idx].P.length){
+        if(idx<ITEMS.length-1){enter(idx+1)}
+        else{finished=true;running=false;MU.run(false);ph=ITEMS[idx].P.length-1;t=ITEMS[idx].P[ph].dur;$('go').textContent='重新開始';say('今天的課結束了，大家都很棒')}
+      }
+    }
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+
+$('go').onclick=()=>{
+  if(finished){enter(0);running=true}
+  else running=!running;
+  $('go').textContent=running?'暫停':'繼續';
+  MU.run(running);
+};
+$('music').onclick=e=>{e.currentTarget.textContent='配樂：'+MU.cyc()};
+$('prev').onclick=()=>enter(idx-1);
+$('nextb').onclick=()=>enter(idx+1);
+$('slow').onclick=e=>{sp_i=(sp_i+1)%SPD.length;e.currentTarget.textContent='速度：'+SPD[sp_i][1]};
+$('voice').onclick=e=>{voice=!voice;e.currentTarget.setAttribute('aria-pressed',voice);if(voice)say('語音開啟')};
+$('menu').onclick=e=>{const b=e.target.closest('[data-i]');if(b){enter(+b.dataset.i);window.scrollTo({top:0,behavior:'smooth'})}};
+$('segs').onclick=e=>{const b=e.target.closest('[data-g]');if(b)enter(ITEMS.indexOf(SEGS[+b.dataset.g].items[0]))};
+
+enter(0);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
